@@ -1,0 +1,252 @@
+% Presentación LaTeX - Asistente IA para Inventario de Emisiones (ForThePlanet)
+% Contenido desde contenido.md — Formato Energylab
+% Relación 16:9 igual que fondo-energylab.jpg (2000x1126) para que no se deforme
+
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\definecolor{energylabtitulo}{RGB}{20,158,208}
+\definecolor{energylabaccent}{RGB}{38,131,198}
+\definecolor{energylablink}{RGB}{91,175,209}
+\definecolor{energylabgreen}{RGB}{146,208,80}
+\definecolor{energylabgris}{RGB}{127,127,127}
+\definecolor{energylaburl}{RGB}{6,154,209}
+\definecolor{energylabclaro}{RGB}{255,255,255}  % Título y texto claro sobre fondo
+
+\setbeamercolor{structure}{fg=energylabaccent}
+\setbeamercolor{frametitle}{fg=energylabtitulo}
+\setbeamercolor{title}{fg=energylabtitulo}
+\setbeamercolor{block title}{fg=white,bg=energylabaccent}
+\setbeamercolor{block body}{fg=black,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{frametitle}{
+  \vspace{0.5em}\insertframetitle\vspace{0.2em}
+  \hrule width\textwidth height 0.4pt\vspace{0.4em}
+}
+\setbeamertemplate{footline}{
+  \hfill\usebeamercolor[fg]{page number in head/foot}
+  \usebeamerfont{page number in head/foot}
+  \insertframenumber\,/\,\inserttotalframenumber\hspace{1em}\vspace{0.5em}
+}
+\setbeamercolor{page number in head/foot}{fg=energylabgris}
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks=true, linkcolor=energylabaccent, urlcolor=energylablink}
+
+% Más margen izquierdo en el contenido
+\setbeamersize{text margin left=1.8cm, text margin right=1.2cm}
+
+% Fondo Energylab en todas las diapositivas (misma proporción 16:9 que la imagen)
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio=false]{assets/fondo-energylab.jpg}%
+}
+
+% Logo Energylab siempre en esquina superior derecha
+\setbeamertemplate{frametitle}{
+  \vspace{0.5em}
+  \insertframetitle\hfill\includegraphics[height=0.65cm]{assets/logo-energylab.png}
+  \vspace{0.2em}
+  \hrule width\textwidth height 0.4pt\vspace{0.4em}
+}
+
+\title{\textbf{Asistente IA para Inventario de Emisiones}}
+\subtitle{ForThePlanet}
+\author{Energylab}
+\institute{xx de yy de 20zz}
+\date{}
+
+\begin{document}
+
+% Portada: título en gris, logo arriba a la derecha (fondo aplicado en todas las hojas)
+\begin{frame}
+  \noindent\hfill \includegraphics[height=0.8cm]{assets/logo-energylab.png}\par\vspace{0.8cm}
+  \begin{center}
+    {\usebeamerfont{title}\textcolor{energylabgris}{\inserttitle}}\\[0.8em]
+    {\usebeamerfont{subtitle}\textcolor{energylabgris}{\insertsubtitle}}\\[1.2em]
+    \textcolor{energylabgris}{\insertauthor}\\[0.3em]
+    \textcolor{energylabgris}{\insertinstitute}
+  \end{center}
+  \vfill
+  \begin{center}
+    \small \textcolor{energylabgris}{Logo cliente} \\[0.5em]
+    \textbf{\textcolor{energylabgris}{\url{https://www.energylab.cl}}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Objetivo}
+  Integrar un \textbf{asistente potenciado con IA} en el módulo de inventario de emisiones, usando los mismos datos que alimentan los gráficos.
+  \vspace{0.5em}
+  \textbf{Diseño prioriza minimizar tokens} enviados a la API:
+  \begin{itemize}
+    \item Objetos de contexto compactos y estructurados
+    \item Preguntas preconfiguradas con plantillas
+    \item IA para enriquecer respuestas, no para procesar datos crudos
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contenidos}
+  \begin{enumerate}
+    \item Objetivo
+    \item Flujo real de la webapp (post-limpieza)
+    \item Objetos de datos para el asistente IA
+    \item Opciones de integración del asistente
+    \item Snapshot compacto para IA (minimizar tokens)
+    \item Preguntas preconfiguradas
+    \item Flujo de información del asistente
+    \item Integración con Apps Script
+    \item Opción: precalculadas + enriquecidas por IA
+    \item Recomendaciones de ahorro de tokens
+    \item Pasos de implementación
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Flujo real de la webapp — Arquitectura}
+  \small
+  \texttt{doGet()} $\rightarrow$ \texttt{MAIN-NEW.html} (usuario registrado)
+  \begin{itemize}
+    \item Include: \texttt{js\_inventarioEmisiones} (lógica + gráficos), \texttt{1ParametrosGlobales}, \texttt{inventarioEmisiones\_index} (UI)
+    \item Secciones: \texttt{main-section} (Data entry), \texttt{inventario\_dev} (Emissions inventory), \texttt{asistente\_dev} (Monitoring assistant)
+  \end{itemize}
+  \vspace{0.3em}
+  Carga $\rightarrow$ \texttt{readJSONAndCrossData3()} $\rightarrow$ \texttt{userDetails}, \texttt{GLOBAL\_companyDetails} $\rightarrow$ \texttt{iniciarDashboard()} $\rightarrow$ \texttt{getDashboardData\_CC()} $\rightarrow$ \texttt{initDashboard(data)} $\rightarrow$ \texttt{STATE.rows}.
+\end{frame}
+
+\begin{frame}{Flujo de datos del inventario}
+  \small
+  \begin{enumerate}
+    \item Usuario aplica filtros (unidad, proceso, año, fechas)
+    \item \texttt{filterRows(STATE.rows)} $\rightarrow$ filas filtradas
+    \item \texttt{renderKPIs(rows)}, \texttt{renderCharts(rows)}
+  \end{enumerate}
+  \vspace{0.5em}
+  No existe \texttt{dashboardData} precalculado: cada gráfico agrega \texttt{filterRows(STATE.rows)} según necesita. Para la IA hay que \textbf{derivar} un snapshot agregado desde las filas filtradas.
+\end{frame}
+
+\begin{frame}{Fuentes de datos y contexto}
+  \footnotesize
+  \begin{tabular}{lll}
+    \rowcolor{energylabaccent}
+    \textbf{\textcolor{white}{Variable}} & \textbf{\textcolor{white}{Origen}} & \textbf{\textcolor{white}{Uso}} \\
+    \texttt{STATE.rows} & getDashboardData\_CC & Filas consolidado para gráficos/tablas \\
+    filterRows(STATE.rows) & Filtros UI & Datos que ven los gráficos \\
+    GLOBAL\_companyDetails & readJSONAndCrossData3 & [0]=empresa, [10]=id sheet \\
+    userDetails & readJSONAndCrossData3 & roleDetails, companyDetails \\
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Objetos de datos para el asistente IA}
+  \footnotesize
+  \textbf{Ubicación:} \texttt{STATE.rows}, \texttt{filterRows(STATE.rows)} en \texttt{js\_inventarioEmisiones}; \texttt{GLOBAL\_companyDetails} en \texttt{1ParametrosGlobales}.
+  \vspace{0.4em}
+  \textbf{Estructura de fila} (API\_CC): UnidadDeNegocio, FuenteEmisora, CategoriaClasificacion, Fecha, TipoDato, Emisiones, UnidadEmision, Alcance, Anio, Mes, Arboles, Personas, Automoviles, etc.
+  \vspace{0.4em}
+  \textbf{Agregados para snapshot:} totales emisiones/reducciones, equivalencias (árboles, personas, automóviles), emisiones por alcance/fuente/mes, intensidad. \texttt{buildAIContext} debe replicar esta lógica.
+\end{frame}
+
+\begin{frame}{Opciones de integración del asistente IA}
+  \footnotesize
+  \begin{tabular}{clll}
+    \rowcolor{energylabaccent}
+    \textbf{\textcolor{white}{Opción}} & \textbf{\textcolor{white}{Ubicación}} & \textbf{\textcolor{white}{Pros}} & \textbf{\textcolor{white}{Contras}} \\
+    A & Emissions inventory (inventario\_dev) & Datos ya cargados & Usuario debe abrir inventario \\
+    B & Nueva pestaña ``Asistente IA'' & Visibilidad alta & Cargar datos si entra directo \\
+    C & Panel en cada tab del inventario & Contexto por vista & Puede duplicar UI \\
+    D & Monitoring assistant & Ya existe ``asistente'' & Otro propósito (completitud) \\
+  \end{tabular}
+  \vspace{0.5em}
+  \textbf{Recomendación: Opción A} — Botón/panel en Emissions inventory; \texttt{STATE.rows} ya disponible.
+\end{frame}
+
+\begin{frame}{Snapshot compacto para IA}
+  \small
+  \textbf{Función \texttt{buildAIContext(rows, company, year)}:} agregar filas como los gráficos $\rightarrow$ totalEmisiones, totalReducciones, porAlcance, topFuentes (5), equivalencias, mesPico, intensidad.
+  \vspace{0.3em}
+  Estimación: \textbf{$\sim$80--120 tokens} por snapshot (JSON compacto). Con prompt + pregunta: $\sim$200--350 tokens/solicitud.
+  \vspace{0.3em}
+  Llamada: \texttt{rows = filterRows(STATE.rows)}; \texttt{contextStr = JSON.stringify(buildAIContext(rows, company, year))}.
+\end{frame}
+
+\begin{frame}{Preguntas preconfiguradas (Q1--Q8)}
+  \footnotesize
+  \begin{tabular}{lll}
+    \rowcolor{energylabaccent}
+    \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Pregunta (es)}} & \textbf{\textcolor{white}{Categoría}} \\
+    Q1 & Principales fuentes de emisión y distribución & Análisis \\
+    Q2 & Distribución por alcance (1, 2 y 3) & Análisis \\
+    Q3 & Mes de mayor emisión y por qué & Análisis \\
+    Q4 & 3 acciones prioritarias para reducir & Recomendaciones \\
+    Q5 & Resumen desempeño del año en una frase & Resumen \\
+    Q6 & Comparativa equivalencias (árboles, personas, automóviles) & Equivalencias \\
+    Q7 & Fuentes con mayor potencial de reducción & Recomendaciones \\
+    Q8 & Intensidad de emisiones y tendencia & Intensidad \\
+  \end{tabular}
+  
+  
+  Cada una tiene prompt de sistema que limita rol y formato (máx. 150 palabras, solo datos del JSON).
+\end{frame}
+
+\begin{frame}{Flujo de información del asistente}
+  \small
+  \begin{enumerate}
+    \item Usuario en Emissions inventory; clic en ``Asistente IA''
+    \item \texttt{rows = filterRows(STATE.rows)}; \texttt{buildAIContext(...)} $\rightarrow$ snapshot JSON
+    \item Usuario elige pregunta preconfigurada (Q1--Q8)
+    \item \texttt{google.script.run.callAIAssistant(contextStr, questionId, pregunta)} $\rightarrow$ GAS $\rightarrow$ UrlFetchApp a OpenAI/Gemini
+    \item Respuesta de IA $\rightarrow$ panel del asistente
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Integración con Apps Script}
+  \small
+  \textbf{Endpoint en GAS:} \texttt{callAIAssistant(contextJson, questionId, userQuestion)} en \texttt{AsistenteIA.gs}; API key en Script Properties.
+  \vspace{0.3em}
+  Modelo: \texttt{gpt-4o-mini}; \texttt{max\_tokens: 300}; \texttt{temperature: 0.3}. System prompt por \texttt{questionId}; user prompt = contexto JSON + pregunta.
+  \vspace{0.3em}
+  Frontend: \texttt{consultarAsistenteIA(questionId, userQuestion)} $\rightarrow$ \texttt{buildAIContext} $\rightarrow$ \texttt{google.script.run.callAIAssistant(...)}. \texttt{filterRows}, \texttt{STATE}, \texttt{buildAIContext} accesibles (p.~ej. vía \texttt{window}).
+\end{frame}
+
+\begin{frame}{Recomendaciones de ahorro de tokens}
+  \footnotesize
+  \begin{tabular}{ll}
+    \rowcolor{energylabaccent}
+    \textbf{\textcolor{white}{Práctica}} & \textbf{\textcolor{white}{Ahorro}} \\
+    buildAIContext(rows) en lugar de STATE.rows completo & $\sim$90\% \\
+    topFuentes a 5 & Menos decenas de fuentes \\
+    max\_tokens: 300 & Respuestas acotadas \\
+    Modelo gpt-4o-mini & $\sim$10$\times$ más barato \\
+    Preguntas preconfiguradas con prompts acotados & Menos tokens system \\
+    Precalculadas + IA para reescritura & Hasta 50\% en algunas preguntas \\
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Pasos de implementación}
+  \small
+  \begin{enumerate}
+    \item Opción A: botón/panel en \texttt{inventarioEmisiones\_index} o \texttt{js\_inventarioEmisiones}.
+    \item Crear \texttt{buildAIContext(rows, company, year)} en \texttt{js\_inventarioEmisiones} o snippet.
+    \item Exponer \texttt{filterRows} y \texttt{STATE} al asistente (\texttt{window.getAIContext = () => buildAIContext(...)}).
+    \item Implementar \texttt{callAIAssistant} en \texttt{AsistenteIA.gs}; API key en Script Properties.
+    \item UI: lista Q1--Q8 que llame a \texttt{consultarAsistenteIA(questionId, pregunta)}.
+    \item (Opcional) Respuestas precalculadas para Q2, Q5, Q6 + IA para enriquecer texto.
+    \item Probar con datos reales y ajustar agregación.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Archivos relevantes (webapp\_fortheplanet)}
+  \footnotesize
+  \texttt{0Despliegue.gs}, \texttt{1ParametrosGlobales.html}, \texttt{inventarioEmisiones.gs} (getDashboardData\_CC), \texttt{MAIN-NEW.html}, \texttt{inventarioEmisiones\_index.html}, \texttt{js\_inventarioEmisiones.html} (STATE, filterRows, initDashboard, renderCharts).
+\end{frame}
+
+\begin{frame}
+  \begin{center}
+    \textbf{\textcolor{energylabaccent}{Logo cliente}}\\[1em]
+    \textbf{\textcolor{energylaburl}{\url{https://www.energylab.cl}}}
+  \end{center}
+\end{frame}
+
+\end{document}

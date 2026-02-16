@@ -1,0 +1,16 @@
+# LaTeX: archivos auxiliares generados al compilar
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# PDF generado (opcional: quitar esta línea si quieres versionar el PDF)
+# *.pdf
+
+# macOS
+.DS_Store
